@@ -1,0 +1,5 @@
+node_modules
+dist
+ghost-scratch
+ghost-screenshots
+*.log

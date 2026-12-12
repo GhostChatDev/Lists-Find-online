@@ -5,10 +5,14 @@ export function Toast({ message, onUndo, onClose }: {
   onUndo?: () => void;
   onClose: () => void;
 }) {
+  // Latest onClose without restarting the timer: App re-renders on every
+  // keystroke, and a dep on onClose kept resetting the 6-second dismiss.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
-    const t = setTimeout(onClose, 6000);
+    const t = setTimeout(() => closeRef.current(), 6000);
     return () => clearTimeout(t);
-  }, [message, onClose]);
+  }, [message]);
   return (
     <div className="toast" role="status">
       <span>{message}</span>

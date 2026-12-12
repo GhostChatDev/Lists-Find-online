@@ -53,4 +53,26 @@ describe('storage round-trip (what a refresh does)', () => {
     store.setItem('grove.lists.v1', JSON.stringify([{ id: 'x', name: 'X', items: [{ id: 1 }] }]));
     expect(loadLists().error).toBeTruthy();
   });
+
+  it('keeps a backup of unreadable data before a new save can overwrite it', () => {
+    const bad = JSON.stringify([{ id: 'x', name: 'X', items: [{ id: 1 }] }]);
+    store.setItem('grove.lists.v1', bad);
+    const loaded = loadLists();
+    expect(loaded.error).toContain('copy was kept');
+    // the person adds something; the first save overwrites the main key…
+    expect(saveLists(addList([], 'New', 'L9'))).toBeNull();
+    // …but the old data is still recoverable from the backup
+    expect(store.getItem('grove.lists.backup')).toBe(bad);
+  });
+
+  it('warns plainly when unreadable data cannot be backed up', () => {
+    store.setItem('grove.lists.v1', 'not json');
+    const realSet = (globalThis as Record<string, unknown>).localStorage as { setItem: (k: string, v: string) => void };
+    const orig = realSet.setItem.bind(realSet);
+    realSet.setItem = (k: string, v: string) => {
+      if (k === 'grove.lists.backup') throw new Error('full');
+      orig(k, v);
+    };
+    expect(loadLists().error).toContain('will replace them');
+  });
 });

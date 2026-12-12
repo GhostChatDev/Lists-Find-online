@@ -2,6 +2,7 @@
 import type { List } from './lists';
 
 const KEY = 'grove.lists.v1';
+const BACKUP_KEY = 'grove.lists.backup';
 const THEME_KEY = 'grove.theme';
 
 export interface LoadResult {
@@ -25,17 +26,29 @@ function isList(x: unknown): x is List {
 }
 
 export function loadLists(): LoadResult {
+  let raw: string | null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { lists: [], error: null };
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.every(isList)) {
-      return { lists: [], error: 'Saved lists could not be read. Starting fresh; nothing was erased.' };
-    }
-    return { lists: parsed, error: null };
+    raw = localStorage.getItem(KEY);
   } catch {
     return { lists: [], error: 'This browser is not letting Grove read saved lists.' };
   }
+  if (!raw) return { lists: [], error: null };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    parsed = null;
+  }
+  if (!Array.isArray(parsed) || !parsed.every(isList)) {
+    // Keep the unreadable data before any new save can overwrite it.
+    try {
+      localStorage.setItem(BACKUP_KEY, raw);
+      return { lists: [], error: 'Saved lists could not be read. A copy was kept on this device; starting fresh.' };
+    } catch {
+      return { lists: [], error: 'Saved lists could not be read and no backup could be made. Adding anything now will replace them.' };
+    }
+  }
+  return { lists: parsed, error: null };
 }
 
 /** Returns null on success, or a plain message when saving failed. */

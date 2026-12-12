@@ -1,0 +1,51 @@
+/* Screen layout: home cards like the reference widgets, list rows, search. */
+.lists-grid { display: grid; gap: var(--space-md); grid-template-columns: 1fr; }
+@media (min-width: 720px) { .lists-grid { grid-template-columns: 1fr 1fr; } }
+
+.list-card { display: grid; gap: var(--space-sm); text-align: left; cursor: pointer; width: 100%; }
+.list-card:hover { border-color: var(--primary-text); }
+.list-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.list-card h2 { font-size: 20px; overflow-wrap: anywhere; }
+.list-card .preview { color: var(--muted); font-size: 14px; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-card .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.row {
+  display: flex; align-items: center; gap: var(--space-sm);
+  min-height: var(--tap);
+  padding: var(--space-xs) 0;
+  border-bottom: var(--border-w) solid var(--border);
+}
+.row:last-child { border-bottom: none; }
+.row .text { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: var(--space-sm) 0; }
+.row.done .text { text-decoration: line-through; color: var(--muted); }
+
+.tick {
+  width: var(--tap); height: var(--tap); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: none; cursor: pointer; padding: 0;
+}
+.tick span {
+  width: 24px; height: 24px; border-radius: 8px;
+  border: 2px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--on-accent);
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.tick:active span { transform: scale(0.9); }
+.tick[aria-checked="true"] span { background: var(--accent); border-color: var(--accent); }
+
+.add-bar { display: flex; gap: var(--space-sm); margin-top: var(--space-md); }
+.add-bar .input { flex: 1; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin: var(--space-lg) 0 var(--space-sm); }
+.section-head h2 { font-size: 20px; }
+.section-head .btn { min-height: 36px; font-size: 14px; }
+
+.detail-head { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.detail-head h1 { flex: 1; font-size: 26px; overflow-wrap: anywhere; }
+
+.search-hit-list { color: var(--muted); font-size: 13px; }
+.hit-row { display: grid; gap: 0; }
+.hit-row .where { font-size: 13px; color: var(--primary-text); font-weight: 600; padding-top: var(--space-sm); }
+
+.footer-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: var(--space-xl); }

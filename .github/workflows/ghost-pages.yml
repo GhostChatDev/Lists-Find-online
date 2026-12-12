@@ -30,9 +30,17 @@ jobs:
             if [ -f package-lock.json ]; then npm ci; else npm install; fi
             REPO_NAME="${GITHUB_REPOSITORY#*/}"
             # Pages serves the site under /<repository>/: a Vite app is built for that address.
-            if npm ls vite >/dev/null 2>&1; then npx vite build --base="/$REPO_NAME/"
+            # Run the repo's own build script when it has one, so its type check
+            # runs too; --base is appended and reaches the vite command.
+            if npm ls vite >/dev/null 2>&1; then
+              if npm run | grep -qE "^  build$"; then npm run build -- --base="/$REPO_NAME/"
+              else npx vite build --base="/$REPO_NAME/"; fi
             elif npm run | grep -qE "^  build$"; then npm run build; fi
+            # A package.json means a built site: never fall back to the raw
+            # source index.html when the build made no output.
+            OUT=""
             for d in dist build out docs; do if [ -f "$d/index.html" ]; then OUT="$d"; break; fi; done
+            if [ -z "$OUT" ]; then echo "::error::No index.html to publish: a site needs one (or a build that makes one)."; exit 1; fi
           fi
           if [ ! -f "$OUT/index.html" ]; then echo "::error::No index.html to publish: a site needs one (or a build that makes one)."; exit 1; fi
           mkdir -p /tmp/site && cp -r "$OUT"/. /tmp/site/

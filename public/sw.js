@@ -5,7 +5,20 @@ const CACHE = 'grove-v1';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(['./', './index.html', './manifest.webmanifest', './icon.png'])),
+    caches.open(CACHE).then(async (cache) => {
+      await cache.addAll(['./', './index.html', './manifest.webmanifest', './icon.png']);
+      // The first visit loads before this worker takes control, so runtime
+      // caching misses it. Read the built page and precache every file it
+      // names (hashed JS/CSS), plus the fonts those CSS files name.
+      const html = await (await fetch('./index.html')).text();
+      const refs = [...html.matchAll(/(?:src|href)="\.?\/?([^"]+\.(?:js|css))"/g)].map((m) => './' + m[1].replace(/^\.\//, ''));
+      await cache.addAll(refs);
+      for (const ref of refs.filter((r) => r.endsWith('.css'))) {
+        const css = await (await fetch(ref)).text();
+        const fonts = [...css.matchAll(/url\(([^)]+\.woff2)\)/g)].map((m) => new URL(m[1].replace(/["']/g, ''), new URL(ref, self.location.href)).href);
+        await Promise.all(fonts.map((f) => cache.add(f).catch(() => {})));
+      }
+    }),
   );
   self.skipWaiting();
 });
@@ -32,14 +45,16 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
           return res;
         })
-        .catch(() => caches.match('./index.html')),
+        .catch(() => caches.match('./index.html', { ignoreVary: true })),
     );
     return;
   }
 
   // Cache first for assets (they are content-hashed), fill the cache as we go.
   event.respondWith(
-    caches.match(req).then(
+    // ignoreVary: module scripts send an Origin header that precache requests
+    // don't, so a Vary: Origin response would never match without this.
+    caches.match(req, { ignoreVary: true }).then(
       (hit) =>
         hit ||
         fetch(req).then((res) => {

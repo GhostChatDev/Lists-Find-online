@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F4F1EA" />
+    <meta name="description" content="Grove: simple lists kept on your device, with a Find online button on every item." />
+    <title>Grove — lists, kept on your device</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <script>
+      // Set the theme before first paint so there is no flash.
+      try {
+        var saved = localStorage.getItem('grove.theme');
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) { /* private mode: stay light */ }
+    </script>
+    <script type="module" crossorigin src="/Lists-Find-online/assets/index-BrGF5J26.js"></script>
+    <link rel="stylesheet" crossorigin href="/Lists-Find-online/assets/index-BZgKM4Zk.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
